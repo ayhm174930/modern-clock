@@ -1,0 +1,273 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  overflow: hidden;
+}
+
+/* Animated background blobs */
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.15;
+  animation: float 8s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+body::before {
+  width: 500px;
+  height: 500px;
+  background: #7b2ff7;
+  top: -100px;
+  left: -100px;
+}
+
+body::after {
+  width: 400px;
+  height: 400px;
+  background: #00d2ff;
+  bottom: -100px;
+  right: -100px;
+  animation-delay: -4s;
+}
+
+@keyframes float {
+  from { transform: translateY(0) scale(1); }
+  to   { transform: translateY(40px) scale(1.1); }
+}
+
+/* Card */
+.container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 20px;
+}
+
+.clock-card {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 32px;
+  padding: 48px 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  box-shadow:
+    0 25px 50px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  min-width: 340px;
+}
+
+/* ── Analog Clock ── */
+.analog-clock {
+  position: relative;
+}
+
+.clock-face {
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #2a2a4a, #0d0d1a);
+  border: 2px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 0 0 8px rgba(255,255,255,0.03),
+    0 0 60px rgba(123, 47, 247, 0.3),
+    inset 0 0 30px rgba(0,0,0,0.5);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Tick marks */
+.clock-face::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    rgba(255,255,255,0.12) 0deg 1.5deg,
+    transparent 1.5deg 30deg
+  );
+}
+
+/* Numbers */
+.numbers {
+  position: absolute;
+  inset: 0;
+}
+
+.numbers span {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 12px;
+  transform: rotate(calc(var(--i) * 30deg));
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.5);
+  letter-spacing: 0;
+}
+
+.numbers span::after {
+  content: attr(data-n);
+  transform: rotate(calc(var(--i) * -30deg));
+  display: inline-block;
+}
+
+/* Override: use the element text instead */
+.numbers span {
+  font-size: 0;
+}
+
+.numbers span::before {
+  content: '';
+  display: none;
+}
+
+/* Re-render numbers via transform counter-rotate */
+.numbers span {
+  font-size: 11px;
+}
+
+.numbers span {
+  counter-reset: none;
+}
+
+/* Simpler approach — rotate the number itself back */
+.numbers span {
+  transform: rotate(calc(var(--i) * 30deg));
+  line-height: 1;
+}
+
+/* Hands */
+.hand {
+  position: absolute;
+  bottom: 50%;
+  left: 50%;
+  transform-origin: bottom center;
+  border-radius: 4px;
+  transform: translateX(-50%) rotate(0deg);
+  transition: transform 0.3s cubic-bezier(0.4, 2.08, 0.55, 0.44);
+}
+
+.hour-hand {
+  width: 5px;
+  height: 60px;
+  background: linear-gradient(to top, #fff, rgba(255,255,255,0.6));
+  border-radius: 4px 4px 2px 2px;
+  margin-bottom: 8px;
+}
+
+.minute-hand {
+  width: 3px;
+  height: 80px;
+  background: linear-gradient(to top, #a78bfa, rgba(167,139,250,0.6));
+  border-radius: 3px 3px 2px 2px;
+  margin-bottom: 8px;
+}
+
+.second-hand {
+  width: 2px;
+  height: 90px;
+  background: linear-gradient(to top, #f97316, #fb923c);
+  border-radius: 2px 2px 1px 1px;
+  margin-bottom: 12px;
+  transition: transform 0.1s linear;
+}
+
+.center-dot {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: #f97316;
+  border-radius: 50%;
+  z-index: 10;
+  box-shadow: 0 0 8px rgba(249, 115, 22, 0.8);
+}
+
+/* ── Digital Section ── */
+.digital-section {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.digital-time {
+  font-size: 48px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 3px;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 30px rgba(167, 139, 250, 0.5);
+  line-height: 1;
+}
+
+.ampm {
+  font-size: 18px;
+  font-weight: 600;
+  color: #a78bfa;
+  letter-spacing: 1px;
+}
+
+/* ── Date Section ── */
+.date-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.date {
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.7);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.timezone {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.35);
+  letter-spacing: 0.5px;
+}
+
+/* ── Responsive ── */
+@media (max-width: 420px) {
+  .clock-card {
+    padding: 36px 32px;
+    min-width: unset;
+    width: 100%;
+  }
+
+  .clock-face {
+    width: 180px;
+    height: 180px;
+  }
+
+  .digital-time {
+    font-size: 36px;
+  }
+
+  .hour-hand  { height: 48px; }
+  .minute-hand { height: 64px; }
+  .second-hand { height: 72px; }
+}
